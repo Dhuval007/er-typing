@@ -3,146 +3,201 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>HMH ER Autofill + Overlay Print</title>
+  <title>HMH ER Forms → Word + Vinavi</title>
   <link rel="stylesheet" href="style.css" />
-  <link rel="manifest" href="manifest.webmanifest">
-  <meta name="theme-color" content="#0a7c5a">
 </head>
 <body>
   <header class="topbar">
     <div class="brand">
       <div class="dot"></div>
       <div>
-        <div class="title">HMH ER Autofill + Overlay Print</div>
-        <div class="subtitle">Blank A4 background + overlay • No patient storage</div>
+        <div class="title">HMH ER Forms → Word + Vinavi</div>
+        <div class="subtitle">Two forms • Export to Word (form background + filled text) • Copy Vinavi note</div>
       </div>
     </div>
 
     <div class="actions">
-      <button id="btnCalibrate" class="btn">Calibrate (admin)</button>
-      <button id="btnExportWord" class="btn">Export Word</button>
-      <button id="btnPrint" class="btn primary">Print</button>
+      <label class="small">
+        Template
+        <select id="templateSelect">
+          <option value="ds_p1">Discharge Summary (Page 1)</option>
+          <option value="ds_p2">Discharge Summary (Page 2)</option>
+          <option value="ps_p1">Progress Sheet (Page 1)</option>
+          <option value="ps_p2">Progress Sheet (Page 2)</option>
+        </select>
+      </label>
+
+      <label class="small">
+        Overlay font (mm)
+        <input id="fontMm" type="number" step="0.2" value="3.2" />
+      </label>
+
+      <button id="btnExportWordForm" class="btn primary">Export Word (Form)</button>
+      <button id="btnCopyVinavi" class="btn">Copy Vinavi</button>
+      <button id="btnAddEdit" class="btn">+ Timestamp edit</button>
     </div>
   </header>
 
   <main class="layout">
-    <!-- FORM -->
     <section class="panel formPanel">
-      <h2>Data Entry</h2>
+      <h2>Data Entry (single fill → Word form + Vinavi)</h2>
 
       <div class="grid2">
-        <label>Patient Name<input id="ptName" type="text" /></label>
-        <label>Age / Sex<input id="ptAgeSex" type="text" placeholder="e.g., 29/F" /></label>
-        <label>MRN / ID<input id="ptId" type="text" /></label>
-        <label>ER Bed<input id="erBed" type="text" /></label>
-        <label>DOA / Time<input id="doa" type="text" placeholder="YYYY-MM-DD HH:MM" /></label>
-        <label>DOD / Time<input id="dod" type="text" placeholder="YYYY-MM-DD HH:MM" /></label>
+        <label>Patient Name
+          <input id="ptName" type="text" />
+        </label>
+        <label>Age / Sex
+          <input id="ptAgeSex" type="text" placeholder="e.g., 29/F" />
+        </label>
+        <label>MRN / ID
+          <input id="ptId" type="text" />
+        </label>
+        <label>ER Bed
+          <input id="erBed" type="text" />
+        </label>
+        <label>DOA / Time
+          <input id="doa" type="text" placeholder="__/__/____ __:__ AM/PM" />
+        </label>
+        <label>DOD / Time
+          <input id="dod" type="text" placeholder="__/__/____ __:__ AM/PM" />
+        </label>
       </div>
 
-      <label class="block">Provisional Diagnosis<textarea id="dx" rows="2"></textarea></label>
-      <label class="block">History of Presenting Illness<textarea id="hopi" rows="4"></textarea></label>
+      <hr/>
 
-      <hr />
+      <label class="block">Chief Complaint (Progress p1)
+        <textarea id="cc" rows="3"></textarea>
+      </label>
+
+      <label class="block">History of Presenting Illness (Discharge p1)
+        <textarea id="hopi" rows="4"></textarea>
+      </label>
+
       <h3>AMPLE</h3>
       <div class="grid2">
-        <label>A — Allergies<input id="ampleA" type="text" /></label>
-        <label>M — Medications<input id="ampleM" type="text" /></label>
-        <label>P — Past medical/surgical<input id="ampleP" type="text" /></label>
-        <label>L — Last Meal — Time<input id="ampleL" type="text" /></label>
-        <label class="span2">E — Events<input id="ampleE" type="text" /></label>
+        <label>A — Allergies <input id="ampleA" type="text" /></label>
+        <label>M — Medications <input id="ampleM" type="text" /></label>
+        <label>P — Past medical/surgical <input id="ampleP" type="text" /></label>
+        <label>L — Last meal <input id="ampleL" type="text" /></label>
+        <label class="span2">E — Events <input id="ampleE" type="text" /></label>
       </div>
 
-      <hr />
-      <h3>Vitals</h3>
+      <hr/>
+
+      <h3>Examination labels (replace A–J–C–O–D)</h3>
       <div class="grid2">
-        <label>On Arrival GCS<input id="arrGcs" type="text" placeholder="E4 V5 M6 = 15" /></label>
-        <label>On Discharge GCS<input id="disGcs" type="text" placeholder="E4 V5 M6 = 15" /></label>
-        <label>On Arrival BP<input id="arrBp" type="text" /></label>
-        <label>On Discharge BP<input id="disBp" type="text" /></label>
-        <label>On Arrival Temp<input id="arrTemp" type="text" /></label>
-        <label>On Discharge Temp<input id="disTemp" type="text" /></label>
-        <label>On Arrival Pulse<input id="arrPulse" type="text" /></label>
-        <label>On Discharge Pulse<input id="disPulse" type="text" /></label>
-        <label>On Arrival SpO₂<input id="arrSpo2" type="text" /></label>
-        <label>On Discharge SpO₂<input id="disSpo2" type="text" /></label>
+        <label>Anemia <input id="examAnemia" type="text" /></label>
+        <label>Jaundice <input id="examJaundice" type="text" /></label>
+        <label>Cyanosis <input id="examCyanosis" type="text" /></label>
+        <label>Dehydration <input id="examDehydration" type="text" /></label>
+        <label class="span2">Oedema <input id="examOedema" type="text" /></label>
       </div>
 
-      <hr />
-      <h3>Examination</h3>
-      <div class="hint">A–J–C–O–D is replaced with: <b>Anemia / Jaundice / Cyanosis / Dehydration / Oedema</b></div>
-      <label class="block">On Arrival Exam (free text)<textarea id="examArrival" rows="6"></textarea></label>
-      <label class="block">On Discharge Exam (free text)<textarea id="examDischarge" rows="6"></textarea></label>
-
-      <label class="block">Investigations<textarea id="inv" rows="2"></textarea></label>
-
-      <hr />
-      <h3>Page 2 (Discharge Summary)</h3>
-      <label class="block">Course / Treatment in ER<textarea id="tx" rows="5"></textarea></label>
-      <label class="block">Referrals and/or outcome<textarea id="ref" rows="2"></textarea></label>
-      <label class="block">Discharge instructions<textarea id="advice" rows="4"></textarea></label>
+      <label class="block">Exam (On arrival / clinical exam box)
+        <textarea id="examArrival" rows="4"></textarea>
+      </label>
+      <label class="block">Exam (On discharge box)
+        <textarea id="examDischarge" rows="4"></textarea>
+      </label>
 
       <div class="grid2">
-        <label>Attending Doctors<input id="attDoc" type="text" /></label>
-        <label>Discharge Prepared by<input id="prepBy" type="text" /></label>
-        <label>Name (Explained to)<input id="explName" type="text" /></label>
-        <label>Relation to patient<input id="explRel" type="text" /></label>
+        <label>On arrival: GCS <input id="arrGcs" type="text" /></label>
+        <label>On discharge: GCS <input id="disGcs" type="text" /></label>
+        <label>On arrival: BP <input id="arrBp" type="text" /></label>
+        <label>On discharge: BP <input id="disBp" type="text" /></label>
+        <label>On arrival: Pulse <input id="arrPulse" type="text" /></label>
+        <label>On discharge: Pulse <input id="disPulse" type="text" /></label>
+        <label>On arrival: Temp <input id="arrTemp" type="text" /></label>
+        <label>On discharge: Temp <input id="disTemp" type="text" /></label>
+        <label>On arrival: SpO2 <input id="arrSpo2" type="text" /></label>
+        <label>On discharge: SpO2 <input id="disSpo2" type="text" /></label>
       </div>
 
-      <hr />
-      <h3>Timestamped edits</h3>
-      <div class="hint">“Edit reason” is only required when logging a change to <b>Treatment / Plan</b>.</div>
-      <button id="btnAddEdit" class="btn">+ Add timestamped edit</button>
+      <hr/>
+
+      <label class="block">Provisional Diagnosis
+        <textarea id="dx" rows="2"></textarea>
+      </label>
+      <label class="block">Investigations
+        <textarea id="inv" rows="2"></textarea>
+      </label>
+      <label class="block">Treatment / Plan
+        <textarea id="tx" rows="4"></textarea>
+      </label>
+      <label class="block">Discharge advice / instructions
+        <textarea id="advice" rows="3"></textarea>
+      </label>
+
+      <div class="grid2">
+        <label>Attending / Discharging Doctor
+          <input id="attDoc" type="text" />
+        </label>
+        <label>Discharge prepared by
+          <input id="prepBy" type="text" />
+        </label>
+      </div>
+
+      <label class="block">Review Notes (Progress p2)
+        <textarea id="reviewNotes" rows="5"></textarea>
+      </label>
+
+      <div class="grid2">
+        <label>Discharge Diagnosis (Progress p2)
+          <input id="dischargeDx" type="text" />
+        </label>
+        <label>Follow-up advice (Progress p2)
+          <input id="followUp" type="text" />
+        </label>
+        <label>Discharge date & time (Progress p2)
+          <input id="dischargeDT" type="text" placeholder="__/__/____ __:__ AM/PM" />
+        </label>
+        <label>Bed No (Progress p1)
+          <input id="bedNo" type="text" />
+        </label>
+      </div>
+
+      <div class="hint">
+        Vinavi note: click <b>Copy Vinavi</b>. Word export: click <b>Export Word (Form)</b>.
+        “Edit reason” is only required when the edit is for <b>Treatment/Plan</b>.
+      </div>
     </section>
 
-    <!-- OVERLAY / PRINT -->
-    <section class="panel previewPanel">
-      <h2>Overlay Preview</h2>
-
-      <div class="toolbarRow">
-        <label class="small">Template
-          <select id="templateSelect">
-            <option value="ds_p1">Discharge Summary (Page 1)</option>
-            <option value="ds_p2">Discharge Summary (Page 2)</option>
-            <option value="ps_p1">Progress Sheet (Page 1)</option>
-            <option value="ps_p2">Progress Sheet (Page 2)</option>
-          </select>
-        </label>
-
-        <label class="small">Font size (mm)
-          <input id="fontMm" type="number" step="0.2" value="3.2" />
-        </label>
-
-        <div class="hint">Print tip: enable <b>Background graphics</b> in browser print dialog.</div>
-      </div>
-
-      <div class="paperWrap">
-        <div id="a4" class="a4">
-          <div id="overlayLayer"></div>
-        </div>
-      </div>
-
-      <div class="panelInner">
-        <h3>Edits Log</h3>
-        <pre id="editsLog" class="logBox"></pre>
+    <section class="panel vinaviPanel">
+      <h2>Vinavi Note (auto)</h2>
+      <textarea id="vinaviNote" rows="28" spellcheck="false"></textarea>
+      <div class="row">
+        <button id="btnRefreshVinavi" class="btn">Refresh</button>
+        <div id="copyToast" class="toast hidden">Copied ✅</div>
       </div>
     </section>
   </main>
 
-  <!-- Modal for Doctor + (optional) reason -->
+  <!-- Edit modal -->
   <div id="modal" class="modal hidden" role="dialog" aria-modal="true">
     <div class="modalCard">
       <div class="modalTitle">Add timestamped edit</div>
 
-      <label class="block">Doctor name / ID (required)
+      <label class="block">
+        Doctor name / ID (required)
         <input id="modalDoctor" type="text" placeholder="e.g., Dr. Hafiz" />
       </label>
 
-      <label class="block">What changed? (short note)
+      <label class="block">
+        What changed? (short note)
         <input id="modalNote" type="text" placeholder="e.g., Updated vitals / Added exam finding" />
       </label>
 
-      <label id="reasonWrap" class="block hidden">Reason for Treatment/Plan edit (required)
-        <input id="modalReason" type="text" placeholder="e.g., escalation / new diagnosis / response" />
+      <label class="block">
+        Is this a Treatment/Plan edit?
+        <select id="modalIsTx">
+          <option value="no" selected>No</option>
+          <option value="yes">Yes (reason required)</option>
+        </select>
+      </label>
+
+      <label id="reasonWrap" class="block hidden">
+        Reason for Treatment/Plan edit (required)
+        <input id="modalReason" type="text" placeholder="e.g., Pain improved, escalation, new diagnosis" />
       </label>
 
       <div class="modalActions">
@@ -151,41 +206,6 @@
       </div>
 
       <div id="modalErr" class="error hidden"></div>
-    </div>
-  </div>
-
-  <!-- Calibration panel -->
-  <div id="calPanel" class="calPanel hidden">
-    <div class="calCard">
-      <div class="calTop">
-        <div>
-          <div class="modalTitle">Calibration mode</div>
-          <div class="subtitle">Click a field name, then click on the form to set its position. Use drag handles in the overlay to adjust width if needed.</div>
-        </div>
-        <div class="calActions">
-          <button id="btnCalExport" class="btn">Export mapping</button>
-          <button id="btnCalClose" class="btn primary">Done</button>
-        </div>
-      </div>
-
-      <div class="calBody">
-        <div class="calList">
-          <div class="calHint">Select template, then pick a field to place:</div>
-          <select id="calTemplate" class="calSelect">
-            <option value="ds_p1">Discharge Summary (Page 1)</option>
-            <option value="ds_p2">Discharge Summary (Page 2)</option>
-            <option value="ps_p1">Progress Sheet (Page 1)</option>
-            <option value="ps_p2">Progress Sheet (Page 2)</option>
-          </select>
-          <div id="calFields" class="calFields"></div>
-        </div>
-        <div class="calCanvasWrap">
-          <div id="calA4" class="a4 calA4">
-            <div id="calOverlayLayer"></div>
-          </div>
-          <div class="calTip">Tip: after placing, you can fine-tune by editing the exported JSON in GitHub.</div>
-        </div>
-      </div>
     </div>
   </div>
 
