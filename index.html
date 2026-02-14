@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>HMH ER Autofill + Overlay Print</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#0a7c5a">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="dot"></div>
+      <div>
+        <div class="title">HMH ER Autofill + Overlay Print</div>
+        <div class="subtitle">Blank A4 background + overlay • No patient storage</div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button id="btnCalibrate" class="btn">Calibrate (admin)</button>
+      <button id="btnExportWord" class="btn">Export Word</button>
+      <button id="btnPrint" class="btn primary">Print</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- FORM -->
+    <section class="panel formPanel">
+      <h2>Data Entry</h2>
+
+      <div class="grid2">
+        <label>Patient Name<input id="ptName" type="text" /></label>
+        <label>Age / Sex<input id="ptAgeSex" type="text" placeholder="e.g., 29/F" /></label>
+        <label>MRN / ID<input id="ptId" type="text" /></label>
+        <label>ER Bed<input id="erBed" type="text" /></label>
+        <label>DOA / Time<input id="doa" type="text" placeholder="YYYY-MM-DD HH:MM" /></label>
+        <label>DOD / Time<input id="dod" type="text" placeholder="YYYY-MM-DD HH:MM" /></label>
+      </div>
+
+      <label class="block">Provisional Diagnosis<textarea id="dx" rows="2"></textarea></label>
+      <label class="block">History of Presenting Illness<textarea id="hopi" rows="4"></textarea></label>
+
+      <hr />
+      <h3>AMPLE</h3>
+      <div class="grid2">
+        <label>A — Allergies<input id="ampleA" type="text" /></label>
+        <label>M — Medications<input id="ampleM" type="text" /></label>
+        <label>P — Past medical/surgical<input id="ampleP" type="text" /></label>
+        <label>L — Last Meal — Time<input id="ampleL" type="text" /></label>
+        <label class="span2">E — Events<input id="ampleE" type="text" /></label>
+      </div>
+
+      <hr />
+      <h3>Vitals</h3>
+      <div class="grid2">
+        <label>On Arrival GCS<input id="arrGcs" type="text" placeholder="E4 V5 M6 = 15" /></label>
+        <label>On Discharge GCS<input id="disGcs" type="text" placeholder="E4 V5 M6 = 15" /></label>
+        <label>On Arrival BP<input id="arrBp" type="text" /></label>
+        <label>On Discharge BP<input id="disBp" type="text" /></label>
+        <label>On Arrival Temp<input id="arrTemp" type="text" /></label>
+        <label>On Discharge Temp<input id="disTemp" type="text" /></label>
+        <label>On Arrival Pulse<input id="arrPulse" type="text" /></label>
+        <label>On Discharge Pulse<input id="disPulse" type="text" /></label>
+        <label>On Arrival SpO₂<input id="arrSpo2" type="text" /></label>
+        <label>On Discharge SpO₂<input id="disSpo2" type="text" /></label>
+      </div>
+
+      <hr />
+      <h3>Examination</h3>
+      <div class="hint">A–J–C–O–D is replaced with: <b>Anemia / Jaundice / Cyanosis / Dehydration / Oedema</b></div>
+      <label class="block">On Arrival Exam (free text)<textarea id="examArrival" rows="6"></textarea></label>
+      <label class="block">On Discharge Exam (free text)<textarea id="examDischarge" rows="6"></textarea></label>
+
+      <label class="block">Investigations<textarea id="inv" rows="2"></textarea></label>
+
+      <hr />
+      <h3>Page 2 (Discharge Summary)</h3>
+      <label class="block">Course / Treatment in ER<textarea id="tx" rows="5"></textarea></label>
+      <label class="block">Referrals and/or outcome<textarea id="ref" rows="2"></textarea></label>
+      <label class="block">Discharge instructions<textarea id="advice" rows="4"></textarea></label>
+
+      <div class="grid2">
+        <label>Attending Doctors<input id="attDoc" type="text" /></label>
+        <label>Discharge Prepared by<input id="prepBy" type="text" /></label>
+        <label>Name (Explained to)<input id="explName" type="text" /></label>
+        <label>Relation to patient<input id="explRel" type="text" /></label>
+      </div>
+
+      <hr />
+      <h3>Timestamped edits</h3>
+      <div class="hint">“Edit reason” is only required when logging a change to <b>Treatment / Plan</b>.</div>
+      <button id="btnAddEdit" class="btn">+ Add timestamped edit</button>
+    </section>
+
+    <!-- OVERLAY / PRINT -->
+    <section class="panel previewPanel">
+      <h2>Overlay Preview</h2>
+
+      <div class="toolbarRow">
+        <label class="small">Template
+          <select id="templateSelect">
+            <option value="ds_p1">Discharge Summary (Page 1)</option>
+            <option value="ds_p2">Discharge Summary (Page 2)</option>
+            <option value="ps_p1">Progress Sheet (Page 1)</option>
+            <option value="ps_p2">Progress Sheet (Page 2)</option>
+          </select>
+        </label>
+
+        <label class="small">Font size (mm)
+          <input id="fontMm" type="number" step="0.2" value="3.2" />
+        </label>
+
+        <div class="hint">Print tip: enable <b>Background graphics</b> in browser print dialog.</div>
+      </div>
+
+      <div class="paperWrap">
+        <div id="a4" class="a4">
+          <div id="overlayLayer"></div>
+        </div>
+      </div>
+
+      <div class="panelInner">
+        <h3>Edits Log</h3>
+        <pre id="editsLog" class="logBox"></pre>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal for Doctor + (optional) reason -->
+  <div id="modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modalCard">
+      <div class="modalTitle">Add timestamped edit</div>
+
+      <label class="block">Doctor name / ID (required)
+        <input id="modalDoctor" type="text" placeholder="e.g., Dr. Hafiz" />
+      </label>
+
+      <label class="block">What changed? (short note)
+        <input id="modalNote" type="text" placeholder="e.g., Updated vitals / Added exam finding" />
+      </label>
+
+      <label id="reasonWrap" class="block hidden">Reason for Treatment/Plan edit (required)
+        <input id="modalReason" type="text" placeholder="e.g., escalation / new diagnosis / response" />
+      </label>
+
+      <div class="modalActions">
+        <button id="modalCancel" class="btn">Cancel</button>
+        <button id="modalSave" class="btn primary">Save edit</button>
+      </div>
+
+      <div id="modalErr" class="error hidden"></div>
+    </div>
+  </div>
+
+  <!-- Calibration panel -->
+  <div id="calPanel" class="calPanel hidden">
+    <div class="calCard">
+      <div class="calTop">
+        <div>
+          <div class="modalTitle">Calibration mode</div>
+          <div class="subtitle">Click a field name, then click on the form to set its position. Use drag handles in the overlay to adjust width if needed.</div>
+        </div>
+        <div class="calActions">
+          <button id="btnCalExport" class="btn">Export mapping</button>
+          <button id="btnCalClose" class="btn primary">Done</button>
+        </div>
+      </div>
+
+      <div class="calBody">
+        <div class="calList">
+          <div class="calHint">Select template, then pick a field to place:</div>
+          <select id="calTemplate" class="calSelect">
+            <option value="ds_p1">Discharge Summary (Page 1)</option>
+            <option value="ds_p2">Discharge Summary (Page 2)</option>
+            <option value="ps_p1">Progress Sheet (Page 1)</option>
+            <option value="ps_p2">Progress Sheet (Page 2)</option>
+          </select>
+          <div id="calFields" class="calFields"></div>
+        </div>
+        <div class="calCanvasWrap">
+          <div id="calA4" class="a4 calA4">
+            <div id="calOverlayLayer"></div>
+          </div>
+          <div class="calTip">Tip: after placing, you can fine-tune by editing the exported JSON in GitHub.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

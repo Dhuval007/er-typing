@@ -1,0 +1,9 @@
+{
+  "name": "HMH ER Autofill + Overlay Print",
+  "short_name": "HMH ER Print",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0b0f14",
+  "theme_color": "#0a7c5a",
+  "icons": []
+}
